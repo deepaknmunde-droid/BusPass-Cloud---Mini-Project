@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BusPass Cloud — Digital Bus Ticketing</title>
+<meta name="claude:search" content="A small-scale cloud bus ticket booking demo. Pick a route, choose seats, get a signed digital ticket with a unique code. Includes OTP verification, student and senior concession fares, a rotating 30-second live code against screenshots, conductor validation, fraud log, price audit, cancel and refund, lost ticket recovery, an auto-scaling traffic simulator and a server failover demo. Styled like a transit ticket.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16233F;--ink2:#28395c;--paper:#FBF7EC;--page:#EDE7D8;--amber:#F2A93B;--amberd:#c98a1f;--green:#2E7D5B;--greenbg:#e4f1ea;--red:#C4453D;--redbg:#fbe9e7;--slate:#64707F;--line:#D8CFBA;--card:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#F3EEDD;--ink2:#cfd6e6;--paper:#1d2740;--page:#111a2e;--amberd:#F2A93B;--green:#5fc49a;--greenbg:#163a2d;--red:#ff8a80;--redbg:#43201f;--slate:#9aa7bd;--line:#33415f;--card:#141d33}}
+:root[data-theme="dark"]{--ink:#F3EEDD;--ink2:#cfd6e6;--paper:#1d2740;--page:#111a2e;--amberd:#F2A93B;--green:#5fc49a;--greenbg:#163a2d;--red:#ff8a80;--redbg:#43201f;--slate:#9aa7bd;--line:#33415f;--card:#141d33}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:'Inter',system-ui,sans-serif}
+h1,h2,h3,.disp{font-family:'Space Grotesk',sans-serif}.mono{font-family:'IBM Plex Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+header{background:#16233F;color:#FBF7EC;padding:16px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;max-width:1080px;margin:0 auto}
+.brand{display:flex;gap:10px;align-items:center}.badge{width:36px;height:36px;border-radius:8px;background:var(--amber);color:#16233F;font:700 15px 'Space Grotesk';display:flex;align-items:center;justify-content:center}
+.bn{font-weight:700;font-size:18px}.bs{font-size:11px;color:#9fb0cf;letter-spacing:1.5px;text-transform:uppercase}
+nav{display:flex;gap:4px;background:rgba(255,255,255,.07);padding:4px;border-radius:9px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#c7d2e8;padding:8px 13px;border-radius:6px;font-size:13.5px;font-weight:600}
+nav button.on{background:var(--amber);color:#16233F}
+main{max-width:1080px;margin:0 auto;padding:30px 24px 60px}
+.hero{padding:26px 4px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.eb{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--amberd);font-weight:700;margin-bottom:8px}
+.hero h1{font-size:clamp(28px,4vw,40px);margin:0 0 10px;line-height:1.1}.hero p{color:var(--slate);max-width:600px;line-height:1.6;margin:0}
+.flags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.flag{font-size:12.5px;font-weight:600;background:var(--paper);border:1px solid var(--line);padding:5px 12px;border-radius:20px;color:var(--ink2)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px}
+.g2{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}@media(max-width:820px){.g2{grid-template-columns:1fr}}
+label{display:block;font-size:12px;font-weight:600;color:var(--slate);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.f{margin-bottom:14px}
+select,input{width:100%;padding:10px 12px;border-radius:7px;border:1px solid var(--line);background:var(--card);font:14.5px 'Inter',sans-serif;color:var(--ink)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.fare{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:12px 14px}
+.fare b{font:700 20px 'Space Grotesk';color:var(--green)}.fare small{display:block;font-size:11.5px;color:var(--slate)}
+.seats{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:10px 0}
+.seat{aspect-ratio:1;border-radius:7px;border:1.5px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;color:var(--slate)}
+.seat.free{cursor:pointer}.seat.free:hover{border-color:var(--amber)}.seat.sel{background:var(--amber);color:#16233F;border-color:var(--amberd);cursor:pointer}.seat.tk{opacity:.4;text-decoration:line-through}
+.btn{background:var(--amber);color:#16233F;border:0;padding:13px 20px;border-radius:8px;font-weight:700;font-size:14.5px;width:100%}
+.btn:hover{box-shadow:0 6px 16px rgba(242,169,59,.4)}
+.ghost{background:none;border:1.5px solid var(--line);color:var(--ink2);padding:9px 14px;border-radius:7px;font-weight:600;font-size:13.5px}.ghost:hover{border-color:var(--ink2)}
+.msg{padding:10px 13px;border-radius:7px;font-size:13.5px;margin-top:10px;font-weight:500}.err{background:var(--redbg);color:var(--red)}.ok{background:var(--greenbg);color:var(--green)}
+.side{background:#16233F;color:#FBF7EC;border:0}.side p{font-size:13px;line-height:1.7;color:#c7d2e8}.side b{color:#fff}
+.ticket{display:grid;grid-template-columns:1fr 150px;border-radius:12px;background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.14);margin-top:24px}
+@media(max-width:600px){.ticket{grid-template-columns:1fr}}
+.tm{padding:22px 24px}.tr{font:700 22px 'Space Grotesk'}.tr i{color:var(--amberd);font-style:normal}
+.meta{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:22px;margin:14px 0}.meta span{display:block;font-size:10.5px;text-transform:uppercase;color:var(--slate);margin-bottom:3px}
+.stub{position:relative;background:#16233F;color:#FBF7EC;padding:18px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-left:2px dashed rgba(251,247,236,.35);border-radius:0 12px 12px 0}
+.stub::before,.stub::after{content:'';position:absolute;width:20px;height:20px;background:var(--page);border-radius:50%;left:-11px}.stub::before{top:-10px}.stub::after{bottom:-10px}
+.stub b{font:700 19px 'Space Grotesk'}.stub small{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#9fb0cf}
+.pill{display:inline-block;padding:4px 11px;border-radius:20px;font-size:11.5px;font-weight:700}.pill.valid{background:var(--greenbg);color:var(--green)}.pill.used{background:var(--redbg);color:var(--red)}.pill.cancelled{background:var(--line);color:var(--slate)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:var(--paper);margin-bottom:10px}
+.row small{color:var(--slate);font-size:12px}
+.res{margin-top:16px;padding:16px;border-radius:10px}.res.ok{background:var(--greenbg)}.res.bad{background:var(--redbg)}.res h3{margin:0 0 6px}.res p{margin:2px 0;font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.stat span{display:block;font-size:11px;text-transform:uppercase;color:var(--slate);margin-bottom:5px}.stat b{font:700 24px 'Space Grotesk'}
+.good{color:var(--green)}.warn{color:var(--amberd)}.danger{color:var(--red)}
+input[type=range]{padding:0;accent-color:var(--amber)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:16px}.bar{flex:1;background:var(--amber);border-radius:4px 4px 0 0;transition:height .25s}
+.live{font:500 22px 'IBM Plex Mono',monospace;letter-spacing:3px;color:#F2A93B}.cd{height:4px;background:rgba(255,255,255,.2);border-radius:2px;width:100%;overflow:hidden}.cd i{display:block;height:100%;background:#F2A93B}.bar.dead{background:var(--red)}
+.p{display:none}.p.on{display:block}.st{font-size:18px;margin:0 0 4px}.ss{color:var(--slate);font-size:13.5px;margin:0 0 16px}
+footer{text-align:center;padding:20px;font-size:12px;color:var(--slate)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><div class="badge">BP</div><div><div class="bn">BusPass Cloud</div><div class="bs">Ask 3 · Mini Project</div></div></div>
+<nav id="nav"><button data-t="book" class="on">Book</button><button data-t="my">My Tickets</button><button data-t="cond">Conductor</button><button data-t="ops">Live Ops</button><button data-t="adm">Admin</button></nav></div></header>
+<main>
+<div class="hero"><div class="eb">Cloud-based bus pass system</div><h1>One ticket, no paper, no doubt.</h1>
+<p>Fares come from a fixed system table, every ticket carries a unique signed code that works once, and the server pool grows and shrinks with demand.</p>
+<div class="flags"><span class="flag">✓ Fixed fare table</span><span class="flag">✓ Tamper-proof signature</span><span class="flag">✓ One-time code</span><span class="flag">✓ Lost-ticket recovery</span><span class="flag">✓ Cancel &amp; refund</span><span class="flag">✓ Auto-scaling demo</span><span class="flag">✓ Rotating live code</span><span class="flag">✓ OTP verification</span><span class="flag">✓ Concession fares</span><span class="flag">✓ Server failover demo</span></div></div>
+
+<section class="p on" id="p-book"><h2 class="st">Book a ticket</h2><p class="ss">Pick a route and seats. The fare is set by the system and cannot be edited.</p>
+<div class="g2"><div class="card">
+<div class="f"><label for="route">Route</label><select id="route"></select></div>
+<div class="fare"><div>Fare per seat<small>Fixed by the system fare table</small></div><b id="fare">₹0</b></div>
+<div class="f" style="margin-top:14px"><label for="cat">Passenger category</label><select id="cat"><option value="adult">Adult — full fare</option><option value="student">Student — 50% off</option><option value="senior">Senior citizen — 40% off</option></select></div>
+<div class="f"><label for="date">Travel date</label><input type="date" id="date"></div>
+<label>Select seats (max 4)</label><div class="seats" id="seats"></div>
+<div class="f"><label for="nm">Passenger name</label><input id="nm" placeholder="Full name"></div>
+<div class="f"><label for="ph">Phone number</label><input id="ph" type="tel" placeholder="10-digit mobile number"></div>
+<div class="f" id="otpf" style="display:none"><label for="otp">OTP sent to your phone</label><input id="otp" class="mono" inputmode="numeric" maxlength="4" placeholder="4 digits"></div>
+<button class="btn" id="go">Confirm &amp; get OTP</button><div id="bm"></div></div>
+<div class="card side"><h3 style="margin-top:0">How fraud is prevented</h3>
+<p><b>Screenshots</b> — a 6-digit live code changes every 30 seconds, so a copied screenshot stops working.</p><p><b>Fake bookings</b> — an OTP sent to the phone is needed before any ticket is issued.</p><p><b>Loss</b> — tickets live in the database, not on paper. Recover them any time with your phone number.</p>
+<p><b>Theft &amp; reuse</b> — each ticket has one unique code. The first scan marks it used; later scans are flagged and logged.</p>
+<p><b>Wrong pricing</b> — fares come from a fixed table. A signature over code, route, fare, date and seats exposes any edited ticket.</p></div></div>
+<div id="tk"></div></section>
+
+<section class="p" id="p-my"><h2 class="st">My tickets</h2><p class="ss">Saved in the demo database. Cancel a valid ticket for a refund and the seats are released.</p>
+<div class="card" style="max-width:520px;margin-bottom:18px"><label for="rp">Recover lost tickets</label><div style="display:flex;gap:10px"><input id="rp" type="tel" placeholder="Phone used while booking"><button class="ghost" id="rb" style="white-space:nowrap">Find tickets</button></div><div id="rm"></div></div>
+<div id="mytk"></div><div id="mylist" style="margin-top:20px"></div></section>
+
+<section class="p" id="p-cond"><h2 class="st">Conductor check</h2><p class="ss">Enter the code on the passenger's screen. Simulates the gate scanner.</p>
+<div class="card" style="max-width:480px"><div class="f"><label for="sc">Ticket code</label><input id="sc" class="mono" placeholder="e.g. BP-8F3K2Q"></div><div class="f"><label for="lc">Live code on passenger's screen</label><input id="lc" class="mono" inputmode="numeric" maxlength="6" placeholder="6 digits"></div><button class="btn" id="sb">Validate ticket</button><div id="sr"></div></div></section>
+
+<section class="p" id="p-ops"><h2 class="st">Live ops — auto-scaling demo</h2><p class="ss">A fixed-size server farm crashes in a rush. Here the pool adds a server for every ~50 concurrent users and releases idle ones.</p>
+<div class="stats"><div class="stat"><span>Concurrent users</span><b id="su">0</b></div><div class="stat"><span>Servers running</span><b id="ss" class="good">1</b></div><div class="stat"><span>Response time</span><b id="sl" class="good">110 ms</b></div></div>
+<div class="card"><label for="sl2">Simulate traffic spike</label><input type="range" id="sl2" min="0" max="600" step="10" value="0"><button class="ghost" id="lt" style="margin-top:12px">▶ Run 10-second load test</button> <button class="ghost" id="cr" style="margin-top:12px">💥 Crash a server</button><div id="fo" style="font-size:13.5px;margin-top:10px"></div><div class="bars" id="bars"></div>
+<p style="font-size:12.5px;color:var(--slate);margin:14px 0 0">Same idea as an AWS Auto Scaling Group or a Kubernetes autoscaler; this page simulates the maths in your browser.</p></div></section>
+
+<section class="p" id="p-adm"><h2 class="st">Admin dashboard</h2><p class="ss">Sales, boardings and every fraud attempt the system caught.</p>
+<div class="stats" id="ast"></div><div class="card" style="margin-bottom:18px"><label>Fraud &amp; error log</label><div id="fl"></div></div>
+<div class="card" style="margin-bottom:18px"><label>Price audit</label><button class="ghost" id="au">Audit all tickets</button> <button class="ghost" id="tm">Simulate tampering</button><div id="ao" style="margin-top:12px;font-size:13.5px"></div></div>
+<div class="card"><label>System self-test</label><button class="ghost" id="tb">Run self-tests</button><div id="to" style="margin-top:12px;font-size:13.5px"></div></div></section>
+</main>
+<footer>Student mini-project prototype. Data is saved in this browser to simulate the cloud database; no real payment is processed.</footer>
+
+<script>
+(function(){
+const R=[{id:'R1',f:'Pimpri',t:'Shivajinagar',km:18,fare:25},{id:'R2',f:'Pimpri',t:'Hinjawadi',km:12,fare:20},{id:'R3',f:'Nigdi',t:'Swargate',km:28,fare:35},{id:'R4',f:'Katraj',t:'Pimpri',km:24,fare:30},{id:'R5',f:'Wakad',t:'Kothrud',km:15,fare:22}];
+const $=id=>document.getElementById(id);
+const store={get(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// demo signature (real system: HMAC-SHA256 on the server with a secret key)
+function sig(t){let h=5381;for(const c of [t.id,t.rid,t.cat,t.fare,t.date,t.seats.join(',')].join('|')+'|BP-SECRET')h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(16)}
+function code(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='BP-';for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+const W=30000,CAT={adult:1,student:.5,senior:.6},price=(r,c)=>Math.round(r.fare*(CAT[c]||1));
+const tok=(id,w)=>{let h=7;for(const c of id+'|'+w+'|LIVE')h=((h*31)^c.charCodeAt(0))>>>0;return String(h%1000000).padStart(6,'0')};
+function tick(){const w=Math.floor(Date.now()/W),left=1-(Date.now()%W)/W;document.querySelectorAll('[data-live]').forEach(e=>e.textContent=tok(e.dataset.live,w));document.querySelectorAll('[data-cd]').forEach(e=>e.style.width=left*100+'%')}
+setInterval(tick,1000);
+const load=()=>{const d=store.get('bp2-db')||{};return{tickets:d.tickets||{},seats:d.seats||{},fraud:d.fraud||[]}};
+const save=d=>store.set('bp2-db',d);
+const me=()=>store.get('bp-user')||{ids:[]};
+const fd=i=>new Date(i+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+const sk=(r,d)=>r+'|'+d;
+let sel=[];const rt=()=>R.find(r=>r.id===$('route').value);
+R.forEach(r=>$('route').add(new Option(`${r.f} → ${r.t} (${r.km} km)`,r.id)));
+$('date').value=$('date').min=new Date().toISOString().slice(0,10);
+function fare(){$('fare').textContent='₹'+price(rt(),$('cat').value)}
+function seatmap(){const b=(load().seats[sk(rt().id,$('date').value)]||[]);$('seats').innerHTML='';
+ for(let i=1;i<=10;i++){const e=document.createElement('div'),tk=b.includes(i);e.className='seat '+(tk?'tk':sel.includes(i)?'sel':'free');e.textContent=i;
+  if(!tk)e.onclick=()=>{sel=sel.includes(i)?sel.filter(s=>s!==i):sel.length<4?[...sel,i]:sel;seatmap()};$('seats').appendChild(e)}}
+$('cat').onchange=fare;$('route').onchange=()=>{sel=[];fare();seatmap()};$('date').onchange=()=>{sel=[];seatmap()};
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===e.target));document.querySelectorAll('.p').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));
+ if(t==='my')mine();if(t==='ops')ops();if(t==='adm')admin()};
+function stub(t,box){(box||$('tk')).innerHTML=`<div class="ticket"><div class="tm"><div class="tr">${esc(t.from)} <i>→</i> ${esc(t.to)}</div>
+<div class="meta"><div><span>Passenger</span><b>${esc(t.name)}</b></div><div><span>Date</span><b>${fd(t.date)}</b></div><div><span>Seats</span><b>${t.seats.join(', ')}</b></div></div>
+<div class="mono" style="letter-spacing:1.5px;margin-bottom:12px">${t.id}</div><span class="pill ${t.status}">${t.status==='valid'?'VALID · NOT BOARDED':t.status.toUpperCase()}</span></div>
+<div class="stub"><small>Total fare</small><b>₹${t.fare}</b>${bars(t.id)}<small>Live code</small><div class="live" data-live="${t.id}">······</div><div class="cd"><i data-cd></i></div></div></div>`;tick()}
+function bars(c){let x=0,s='';for(const ch of c){const k=ch.charCodeAt(0),w=2+k%4;if(k%3)s+=`<rect x="${x}" width="${w}" height="34" fill="#FBF7EC"/>`;x+=w+2}return`<svg width="${x}" height="34" viewBox="0 0 ${x} 34" aria-hidden="true">${s}</svg>`}
+function issue(){const n=$('nm').value.trim(),p=$('ph').value.trim(),r=rt(),d=$('date').value,m=$('bm'),db=load();
+ const e=!n||!p?'Enter passenger name and phone number.':!/^\d{10}$/.test(p)?'Phone number should be 10 digits.':!sel.length?'Select at least one seat.':'';
+ if(e){m.innerHTML=`<div class="msg err">${e}</div>`;return}
+ const k=sk(r.id,d),taken=db.seats[k]||[],cl=sel.filter(s=>taken.includes(s));
+ if(cl.length){m.innerHTML=`<div class="msg err">Seat ${cl.join(', ')} was just taken. Pick again.</div>`;seatmap();return}
+ const t={id:code(),name:n,phone:p,rid:r.id,from:r.f,to:r.t,date:d,seats:[...sel],cat:$('cat').value,fare:price(r,$('cat').value)*sel.length,status:'valid',at:Date.now()};
+ t.sig=sig(t);db.tickets[t.id]=t;db.seats[k]=[...taken,...sel];save(db);const u=me();u.ids.push(t.id);store.set('bp-user',u);
+ m.innerHTML='<div class="msg ok">Ticket confirmed and saved.</div>';stub(t);sel=[];seatmap()}
+let otp=null;
+$('go').onclick=()=>{const m=$('bm'),n=$('nm').value.trim(),p=$('ph').value.trim();
+ if(otp){if($('otp').value.trim()!==otp){m.innerHTML='<div class="msg err">Wrong OTP. Check the code and try again.</div>';return}
+  otp=null;$('otp').value='';$('otpf').style.display='none';$('go').textContent='Confirm & get OTP';return issue()}
+ if(!n||!/^\d{10}$/.test(p)||!sel.length)return issue();
+ otp=String(1000+Math.floor(Math.random()*9000));$('otpf').style.display='block';$('go').textContent='Verify OTP & issue ticket';
+ m.innerHTML=`<div class="msg ok">Demo SMS to ${esc(p)}: your BusPass OTP is <b>${otp}</b></div>`};
+function mine(){const db=load(),ts=me().ids.map(i=>db.tickets[i]).filter(Boolean).sort((a,b)=>b.at-a.at);
+ $('mylist').innerHTML=ts.length?ts.map(t=>`<div class="row"><div><b>${esc(t.from)} → ${esc(t.to)}</b><br><small>${fd(t.date)} · Seat ${t.seats.join(', ')} · <span class="mono">${t.id}</span> · ₹${t.fare}</small></div>
+<div style="display:flex;gap:10px;align-items:center"><button class="ghost" data-s="${t.id}">Show ticket</button>${t.status==='valid'?`<button class="ghost" data-c="${t.id}">Cancel &amp; refund</button>`:''}<span class="pill ${t.status}">${t.status.toUpperCase()}</span></div></div>`).join(''):'<div style="text-align:center;padding:40px;color:var(--slate)">No tickets yet. Book one and it shows up here.</div>'}
+$('mylist').onclick=e=>{const s=e.target.dataset.s;if(s){stub(load().tickets[s],$('mytk'));return}const id=e.target.dataset.c;if(!id)return;const db=load(),t=db.tickets[id];if(!t||t.status!=='valid')return;t.status='cancelled';
+ const k=sk(t.rid,t.date);db.seats[k]=(db.seats[k]||[]).filter(s=>!t.seats.includes(s));save(db);mine();seatmap()};
+$('rb').onclick=()=>{const p=$('rp').value.trim(),m=$('rm');if(!/^\d{10}$/.test(p)){m.innerHTML='<div class="msg err">Enter the 10-digit phone used while booking.</div>';return}
+ const f=Object.values(load().tickets).filter(t=>t.phone===p).map(t=>t.id);if(!f.length){m.innerHTML='<div class="msg err">No tickets found for this number.</div>';return}
+ const u=me();u.ids=[...new Set([...u.ids,...f])];store.set('bp-user',u);m.innerHTML=`<div class="msg ok">Recovered ${f.length} ticket(s).</div>`;mine()};
+function flag(db,c,why){db.fraud.push({c:c||'(blank)',why,at:Date.now()});save(db)}
+$('sb').onclick=()=>{const c=$('sc').value.trim().toUpperCase(),db=load(),t=db.tickets[c],o=$('sr');
+ const bad=(h,p)=>o.innerHTML=`<div class="res bad"><h3>${h}</h3><p>${p}</p></div>`;
+ if(!t){flag(db,c,'Unknown code');return bad('✕ Invalid code','No ticket matches this code. It was never issued.')}
+ if(t.status==='used'){flag(db,c,'Reuse of an already used ticket');return bad('⚠ Already used — possible duplicate',`${esc(t.name)} already boarded ${Math.round((Date.now()-t.usedAt)/60000)||'0'} min ago. Deny boarding and ask for ID.`)}
+ if(t.status==='cancelled'){flag(db,c,'Cancelled ticket presented');return bad('✕ Ticket cancelled','This ticket was refunded and is no longer valid.')}
+ const r=R.find(x=>x.id===t.rid);
+ if(t.sig!==sig(t)||!r||t.fare!==price(r,t.cat)*t.seats.length){flag(db,c,'Tampered ticket (fare/seat/date mismatch)');return bad('⚠ Tampered ticket','Ticket data does not match its signature or the official fare table. Deny boarding.')}
+ const wn=Math.floor(Date.now()/W),lc=$('lc').value.trim();
+ if(lc!==tok(t.id,wn)&&lc!==tok(t.id,wn-1)){flag(db,c,'Wrong or expired live code (possible screenshot)');return bad('⚠ Live code mismatch','The live code is missing, wrong or expired. A screenshot cannot be reused — ask the passenger to open their ticket again.')}
+ t.status='used';t.usedAt=Date.now();save(db);
+ o.innerHTML=`<div class="res ok"><h3>✓ Valid — boarding approved</h3><p><b>${esc(t.name)}</b> · ${esc(t.from)} → ${esc(t.to)} · Seat ${t.seats.join(', ')} · ${fd(t.date)}</p><p>Fare paid ₹${t.fare}. The ticket is now used and cannot be scanned again.</p></div>`};
+const S=$('sl2');
+function ops(){const u=+S.value,n=Math.min(12,Math.max(1,Math.ceil(u/50))),l=110+Math.round(Math.max(0,u-560)*1.8);
+ $('su').textContent=u;$('ss').textContent=n;$('ss').className=n>=9?'danger':n>=4?'warn':'good';$('sl').textContent=l+' ms';$('sl').className=l>300?'danger':l>150?'warn':'good';
+ $('bars').innerHTML=Array.from({length:12},(_,i)=>`<div class="bar${i===dead?' dead':''}" style="height:${i<n?18+(i+1)*8:3}px;opacity:${i<n?1:.25}"></div>`).join('')}
+S.oninput=ops;let lt=0,dead=-1;
+$('cr').onclick=()=>{const n=Math.min(12,Math.max(1,Math.ceil(+S.value/50)));if(dead>=0)return;if(n<2){$('fo').textContent='Raise the traffic slider first so at least 2 servers are running.';return}
+ dead=Math.floor(Math.random()*n);ops();$('fo').innerHTML=`<span class="danger">Server ${dead+1} failed.</span> The load balancer rerouted its traffic to healthy servers, so users saw no error. Replacement launching…`;
+ setTimeout(()=>{dead=-1;ops();$('fo').innerHTML='<span class="good">Replacement server is healthy. Pool is back to full strength.</span>'},3000)};
+$('lt').onclick=()=>{if(lt)return;let i=0;lt=setInterval(()=>{S.value=Math.max(0,Math.round(600*Math.sin(Math.PI*i/40)));ops();if(++i>40){clearInterval(lt);lt=0;S.value=0;ops()}},250)};
+function admin(){const db=load(),a=Object.values(db.tickets),live=a.filter(t=>t.status!=='cancelled');
+ $('ast').innerHTML=[['Tickets sold',live.length],['Revenue','₹'+live.reduce((s,t)=>s+t.fare,0)],['Boarded',a.filter(t=>t.status==='used').length],['Cancelled',a.length-live.length],['Fraud attempts caught',db.fraud.length]].map(x=>`<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ $('fl').innerHTML=db.fraud.length?db.fraud.slice().reverse().map(f=>`<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px"><span class="mono">${esc(f.c)}</span> — ${f.why} <span style="color:var(--slate)">· ${new Date(f.at).toLocaleTimeString('en-IN')}</span></div>`).join(''):'<div style="color:var(--slate);font-size:13.5px">No fraud attempts yet. Try a wrong or reused code in Conductor.</div>'}
+$('tb').onclick=()=>{const t={id:'BP-TEST01',rid:'R1',fare:25,date:'2026-12-20',seats:[1]};t.sig=sig(t);
+ const T=[['Fare comes from the fixed table',()=>R[0].fare*2===50],['Untouched ticket passes signature check',()=>t.sig===sig(t)],['Edited fare fails signature check',()=>sig({...t,fare:5})!==t.sig],['Edited seat fails signature check',()=>sig({...t,seats:[2]})!==t.sig],['Ticket codes follow format and differ',()=>/^BP-[A-Z2-9]{6}$/.test(code())&&code()!==code()],['Script tags in names are escaped',()=>esc('<script>')==='&lt;script&gt;'],['Student fare is half the adult fare',()=>price(R[2],'student')===Math.round(R[2].fare*.5)],['Live code changes every time window',()=>tok('BP-X',1)!==tok('BP-X',2)]];
+ $('to').innerHTML=T.map(x=>{let ok=0;try{ok=x[1]()}catch(e){}return`<div style="color:var(--${ok?'green':'red'})">${ok?'✓ PASS':'✕ FAIL'} — ${x[0]}</div>`}).join('')};
+$('au').onclick=()=>{const a=Object.values(load().tickets),bad=a.filter(t=>{const r=R.find(x=>x.id===t.rid);return t.sig!==sig(t)||!r||t.fare!==price(r,t.cat)*t.seats.length});
+ $('ao').innerHTML=`Checked ${a.length} ticket(s) against the fare table and signatures: `+(bad.length?`<span class="danger">${bad.length} tampered — ${bad.map(t=>t.id).join(', ')}</span>`:'<span class="good">all prices correct.</span>')};
+$('tm').onclick=()=>{const db=load(),t=Object.values(db.tickets).find(t=>t.status==='valid');if(!t){$('ao').textContent='Book a valid ticket first.';return}t.fare=1;save(db);$('ao').innerHTML=`Changed the fare of <span class="mono">${t.id}</span> to ₹1 in the database. Now run the audit.`};
+fare();seatmap();ops();
+})();
+</script>
+</body>
+</html>

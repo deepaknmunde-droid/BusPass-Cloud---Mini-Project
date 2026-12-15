@@ -1,0 +1,8 @@
+{
+  "name": "buspass-cloud",
+  "version": "1.0.0",
+  "description": "Cloud-based bus pass / ticket booking system (mini project)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "license": "MIT"
+}
